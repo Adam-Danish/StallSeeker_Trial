@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../core/models/vendor_model.dart';
+import '../../../core/models/stall_schedule.dart';
 import '../../../core/models/demo_order.dart';
 import '../../../core/services/demo_order_service.dart';
 import '../../../core/services/vendor_service.dart';
@@ -191,9 +192,18 @@ class VendorDashboardScreenState extends State<VendorDashboardScreen> {
         if (!mounted || FirebaseAuth.instance.currentUser?.uid != uid) {
           return;
         }
+        final overrideUntil = _vendor == null
+            ? null
+            : manualToggleOverrideUntil(
+                instant: DateTime.now(),
+                isOpen: true,
+                hours: _vendor!.weeklyHours,
+                closures: _vendor!.temporaryClosures,
+              );
         await _vendorService.updateVendorLocation(uid, latitude, longitude,
             sharingActive: !manualLocation);
-        await _vendorService.toggleStallStatus(uid, true);
+        await _vendorService.toggleStallStatus(uid, true,
+            scheduleOverrideUntil: overrideUntil);
         if (!manualLocation && mounted) {
           await _location.start(uid);
         }
@@ -201,8 +211,17 @@ class VendorDashboardScreenState extends State<VendorDashboardScreen> {
           _message('Your stall is open using the manually entered location.');
         }
       } else {
+        final overrideUntil = _vendor == null
+            ? null
+            : manualToggleOverrideUntil(
+                instant: DateTime.now(),
+                isOpen: false,
+                hours: _vendor!.weeklyHours,
+                closures: _vendor!.temporaryClosures,
+              );
         await _location.pause();
-        await _vendorService.toggleStallStatus(uid, false);
+        await _vendorService.toggleStallStatus(uid, false,
+            scheduleOverrideUntil: overrideUntil);
       }
       if (!open) {
         _message('Your stall is closed.');

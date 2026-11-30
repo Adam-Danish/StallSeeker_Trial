@@ -74,6 +74,58 @@ bool isWithinStallSchedule(DateTime instant,
       minute < interval.closeMinute);
 }
 
+/// Computes the next scheduled open or close instant in [hours] after [instant],
+/// or null when [hours] has no intervals. Used to hold a manual override until
+/// the next scheduled boundary.
+DateTime? nextScheduleBoundary(
+    DateTime instant, Map<int, List<StallHoursInterval>> hours) {
+  if (hours.values.every((list) => list.isEmpty)) return null;
+  final local = malaysiaTime(instant);
+  final startDay = DateTime.utc(local.year, local.month, local.day)
+      .subtract(const Duration(days: 1));
+  DateTime? earliest;
+  for (var offset = 0; offset <= 8; offset++) {
+    final day = startDay.add(Duration(days: offset));
+    final midnight = malaysiaInstant(day.year, day.month, day.day, 0, 0);
+    for (final interval in hours[day.weekday] ?? <StallHoursInterval>[]) {
+      final open = midnight.add(Duration(minutes: interval.openMinute));
+      final close = midnight.add(Duration(
+          minutes: interval.closeMinute +
+              (interval.closeMinute < interval.openMinute ? 1440 : 0)));
+      for (final boundary in [open, close]) {
+        if (boundary.isAfter(instant) &&
+            (earliest == null || boundary.isBefore(earliest))) {
+          earliest = boundary;
+        }
+      }
+    }
+  }
+  return earliest;
+}
+
+/// Computes `scheduleOverrideUntil` when a vendor manually toggles [isOpen].
+/// - Manually closing during scheduled hours overrides until the current
+///   interval closes (so it won't auto-reopen during the same shift).
+/// - Manually opening during scheduled hours clears any override (so it still
+///   auto-closes at the end of the shift).
+/// - Manually opening outside scheduled hours overrides until the next
+///   scheduled close boundary (so the scheduler doesn't immediately close it).
+DateTime? manualToggleOverrideUntil({
+  required DateTime instant,
+  required bool isOpen,
+  required Map<int, List<StallHoursInterval>> hours,
+  required List<TemporaryClosure> closures,
+}) {
+  final withinSchedule = isWithinStallSchedule(instant, hours, closures);
+  if (isOpen && withinSchedule) {
+    return null;
+  }
+  if (!isOpen && !withinSchedule) {
+    return null;
+  }
+  return nextScheduleBoundary(instant, hours);
+}
+
 /// Weekly hours use Monday=1 through Sunday=7 and minutes after midnight.
 class StallHoursInterval {
   const StallHoursInterval(this.openMinute, this.closeMinute);

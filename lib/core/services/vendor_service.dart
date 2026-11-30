@@ -38,6 +38,8 @@ class VendorService {
             {
               ...vendor.toProfileMap(),
               'updatedAt': FieldValue.serverTimestamp(),
+              'scheduleOverrideUntil': FieldValue.delete(),
+              'lastScheduleNoticeKey': FieldValue.delete(),
               if (firstProfile && data?['createdAt'] == null)
                 'createdAt': FieldValue.serverTimestamp(),
             },
@@ -50,11 +52,18 @@ class VendorService {
   }
 
 // open/closed
-  Future<void> toggleStallStatus(String vendorId, bool isOpen) async {
+  Future<void> toggleStallStatus(
+    String vendorId,
+    bool isOpen, {
+    DateTime? scheduleOverrideUntil,
+  }) async {
     try {
       await _vendorsRef.doc(vendorId).set({
         'vendorId': vendorId,
         'isOpen': isOpen,
+        'scheduleOverrideUntil': scheduleOverrideUntil != null
+            ? Timestamp.fromDate(scheduleOverrideUntil.toUtc())
+            : FieldValue.delete(),
         if (!isOpen) 'locationSharingActive': false,
       }, SetOptions(merge: true));
     } catch (e) {
