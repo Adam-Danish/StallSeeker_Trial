@@ -108,14 +108,17 @@ exports.createBooking = onCall(async (request) => {
     } catch (error) {
       throw new HttpsError('failed-precondition', error.message);
     }
-    if (priced.totalCents < 200) {
+    if (priced.subtotalCents < 200) {
       throw new HttpsError('failed-precondition', 'Choose at least RM2.00 of dishes for checkout.');
     }
     const stallName = String(stall.stallName || 'Stall').slice(0, 120);
     const name = String(customer.data()?.fullName || 'Customer').trim().slice(0, 80);
     tx.create(bookingRef, {
       customerId: uid, vendorId, customerName: name || 'Customer', stallName,
-      status: 'confirmed', items: priced.items, totalCents: priced.totalCents,
+      status: 'confirmed', items: priced.items,
+      subtotalCents: priced.subtotalCents,
+      processingFeeCents: priced.processingFeeCents,
+      totalCents: priced.totalCents,
       specialInstructions: instructions,
       paymentMode: currentPaymentMode(), paymentProvider: 'stripe', paymentStatus: 'awaiting_payment',
       checkoutFirst: true,

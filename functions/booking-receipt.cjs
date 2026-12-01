@@ -50,6 +50,14 @@ async function receiptPdf(id, booking) {
     text(`${money(item.unitPriceCents)} each    |    ${money(item.unitPriceCents * item.quantity)}`, 10);
   }
   doc.moveDown();
+  const feeCents = Number(booking.processingFeeCents || 0);
+  const subtotalCents = booking.subtotalCents != null
+    ? Number(booking.subtotalCents)
+    : Math.max(0, Number(booking.totalCents || 0) - feeCents);
+  if (feeCents > 0) {
+    text(`Subtotal: ${money(subtotalCents)}`);
+    text(`Card processing fee: ${money(feeCents)}`);
+  }
   text(`Amount paid: ${money(booking.totalCents)}`, 14, true);
   if (booking.paymentRefundedCents > 0) {
     text(`Refunded: ${money(booking.paymentRefundedCents)}`);

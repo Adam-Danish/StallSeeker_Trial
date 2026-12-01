@@ -69,6 +69,13 @@ class BookingPaymentCard extends StatelessWidget {
                       .textTheme
                       .headlineMedium
                       ?.copyWith(fontWeight: FontWeight.w700)),
+              if (booking.processingFeeCents > 0) ...[
+                const SizedBox(height: 4),
+                Text(
+                    'Subtotal RM ${(booking.effectiveSubtotalCents / 100).toStringAsFixed(2)} · '
+                    'Card fee RM ${(booking.processingFeeCents / 100).toStringAsFixed(2)}',
+                    style: Theme.of(context).textTheme.bodySmall),
+              ],
               const SizedBox(height: 8),
               Row(children: [
                 Icon(

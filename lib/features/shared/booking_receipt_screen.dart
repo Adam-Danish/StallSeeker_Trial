@@ -138,6 +138,13 @@ class _BookingReceiptScreenState extends State<BookingReceiptScreen> {
                     const SizedBox(height: 10),
                   ],
                   const Divider(),
+                  if (booking.processingFeeCents > 0) ...[
+                    _lineAmount('Subtotal', booking.effectiveSubtotalCents, theme),
+                    const SizedBox(height: 6),
+                    _lineAmount('Card processing fee',
+                        booking.processingFeeCents, theme),
+                    const SizedBox(height: 8),
+                  ],
                   _amount('Amount paid', booking.totalCents, theme),
                   if (refunded > 0) ...[
                     const SizedBox(height: 8),
@@ -173,6 +180,13 @@ class _BookingReceiptScreenState extends State<BookingReceiptScreen> {
             SelectableText(value),
           ],
         ),
+      );
+
+  Widget _lineAmount(String label, int cents, ThemeData theme) => Row(
+        children: [
+          Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+          Text(_money(cents), style: theme.textTheme.bodyMedium),
+        ],
       );
 
   Widget _amount(String label, int cents, ThemeData theme) => Row(

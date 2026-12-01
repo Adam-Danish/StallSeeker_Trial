@@ -21,12 +21,17 @@ function vendorAvailable(vendor, now) {
     }));
 }
 
+function stripeFeeCents(subtotalCents) {
+  if (!Number.isFinite(subtotalCents) || subtotalCents <= 0) return 0;
+  return Math.round(subtotalCents * 0.03) + 100;
+}
+
 function bookingItems(requested, menu) {
   if (!Array.isArray(requested) || requested.length < 1 || requested.length > 20) {
     throw new Error('Choose between 1 and 20 dishes.');
   }
   const seen = new Set();
-  let totalCents = 0;
+  let subtotalCents = 0;
   const items = requested.map((entry) => {
     const id = entry?.itemId;
     const quantity = entry?.quantity;
@@ -43,11 +48,13 @@ function bookingItems(requested, menu) {
       throw new Error('A selected dish is unavailable.');
     }
     const unitPriceCents = Math.round(dish.price * 100);
-    totalCents += unitPriceCents * quantity;
+    subtotalCents += unitPriceCents * quantity;
     return {itemId: id, name: dish.name.trim().slice(0, 120),
       unitPriceCents, quantity};
   });
-  return {items, totalCents};
+  const processingFeeCents = stripeFeeCents(subtotalCents);
+  const totalCents = subtotalCents + processingFeeCents;
+  return {items, subtotalCents, processingFeeCents, totalCents};
 }
 
 function specialInstructions(value) {
@@ -99,5 +106,5 @@ function paidCheckoutBecameVisible(before, after) {
     after.paymentStatus === 'paid' && after.status === 'confirmed';
 }
 
-module.exports = {ACTIVE, TERMINAL, vendorAvailable, bookingItems, specialInstructions, nextStatus,
+module.exports = {ACTIVE, TERMINAL, vendorAvailable, stripeFeeCents, bookingItems, specialInstructions, nextStatus,
   paidCheckoutBecameVisible};

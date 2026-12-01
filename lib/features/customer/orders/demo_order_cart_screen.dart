@@ -135,20 +135,22 @@ class BookingCartView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final total = items.fold<int>(
+    final subtotal = items.fold<int>(
       0,
       (sum, item) =>
           sum +
           (item.status == 'out_of_stock' ? 0 : (quantities[item.itemId] ?? 0)) *
               (item.price * 100).round(),
     );
+    final fee = calculateStripeFeeCents(subtotal);
+    final total = subtotal + fee;
     final itemCount = items.fold<int>(
       0,
       (sum, item) =>
           sum +
           (item.status == 'out_of_stock' ? 0 : (quantities[item.itemId] ?? 0)),
     );
-    final canContinue = total >= 200 && !sending;
+    final canContinue = subtotal >= 200 && !sending;
 
     return Column(children: [
       Expanded(
@@ -305,12 +307,43 @@ class BookingCartView extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    if (itemCount > 0) ...[
+                      Row(children: [
+                        Expanded(
+                          child: Text(
+                              'Subtotal ($itemCount ${itemCount == 1 ? 'item' : 'items'})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 13, color: AppColors.textMuted)),
+                        ),
+                        const SizedBox(width: 8),
+                        Text('RM ${(subtotal / 100).toStringAsFixed(2)}',
+                            style: const TextStyle(
+                                fontSize: 13, color: AppColors.textMuted)),
+                      ]),
+                      const SizedBox(height: 4),
+                      Row(children: [
+                        const Expanded(
+                          child: Text('Card fee (3% + RM1.00)',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 13, color: AppColors.textMuted)),
+                        ),
+                        const SizedBox(width: 8),
+                        Text('RM ${(fee / 100).toStringAsFixed(2)}',
+                            style: const TextStyle(
+                                fontSize: 13, color: AppColors.textMuted)),
+                      ]),
+                      const SizedBox(height: 6),
+                    ],
                     Row(children: [
                       Expanded(
                         child: Text(
                             itemCount == 0
                                 ? 'Order total'
-                                : '$itemCount ${itemCount == 1 ? 'item' : 'items'} · Total',
+                                : 'Total',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -323,7 +356,7 @@ class BookingCartView extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               color: AppColors.textDark)),
                     ]),
-                    if (itemCount > 0 && total < 200) ...[
+                    if (itemCount > 0 && subtotal < 200) ...[
                       const SizedBox(height: 5),
                       const Align(
                         alignment: Alignment.centerLeft,

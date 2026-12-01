@@ -67,7 +67,9 @@ test('server snapshots menu names/prices and rejects stale or forged choices', (
     status: 'out_of_stock'}]]);
   const result = bookingItems([{itemId: 'dish-a', quantity: 2,
     unitPriceCents: 1}], menu);
-  assert.equal(result.totalCents, 1300);
+  assert.equal(result.subtotalCents, 1300);
+  assert.equal(result.processingFeeCents, 139);
+  assert.equal(result.totalCents, 1439);
   assert.deepEqual(result.items[0], {itemId: 'dish-a', name: 'Nasi Lemak',
     unitPriceCents: 650, quantity: 2});
   for (const items of [[], [{itemId: 'dish-b', quantity: 1}],

@@ -196,10 +196,21 @@ function paymentService({db, stripe, stripeForMode, Timestamp, returnUrl, now = 
         mode: 'payment', allowed_payment_method_types: ['card'],
         client_reference_id: id, metadata,
         payment_intent_data: {metadata},
-        line_items: [{quantity: 1, price_data: {currency: 'myr',
-          unit_amount: booking.totalCents,
-          product_data: {name: `${booking.stallName} - self-collect booking`,
-            description: 'Self-collect booking through StallSeeker.'}}}],
+        line_items: (booking.processingFeeCents > 0 && booking.subtotalCents > 0)
+          ? [
+              {quantity: 1, price_data: {currency: 'myr',
+                unit_amount: booking.subtotalCents,
+                product_data: {name: `${booking.stallName} - self-collect booking`,
+                  description: 'Self-collect booking through StallSeeker.'}}},
+              {quantity: 1, price_data: {currency: 'myr',
+                unit_amount: booking.processingFeeCents,
+                product_data: {name: 'Card processing fee',
+                  description: 'Stripe domestic card fee (3% + RM 1.00).'}}},
+            ]
+          : [{quantity: 1, price_data: {currency: 'myr',
+              unit_amount: booking.totalCents,
+              product_data: {name: `${booking.stallName} - self-collect booking`,
+                description: 'Self-collect booking through StallSeeker.'}}}],
         success_url: `${returnUrl}?result=success`,
         cancel_url: `${returnUrl}?result=cancelled`,
       }};

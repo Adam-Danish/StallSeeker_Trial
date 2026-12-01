@@ -53,6 +53,8 @@ void main() {
       await tester.tap(find.byTooltip('Add Air teh'));
       await tester.pump();
       expect(find.text('RM 2.00'), findsNWidgets(2));
+      expect(find.text('RM 1.06'), findsOneWidget);
+      expect(find.text('RM 3.06'), findsOneWidget);
       expect(find.text('Continue to payment'), findsOneWidget);
       expect(tester.takeException(), isNull);
       expect(instructions.text, 'Less spicy, please');

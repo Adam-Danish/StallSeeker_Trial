@@ -29,6 +29,11 @@ class DemoOrderItem {
       );
 }
 
+int calculateStripeFeeCents(int subtotalCents) {
+  if (subtotalCents <= 0) return 0;
+  return (subtotalCents * 0.03).round() + 100;
+}
+
 class DemoOrder {
   const DemoOrder(
       {required this.id,
@@ -39,6 +44,8 @@ class DemoOrder {
       required this.status,
       required this.items,
       required this.totalCents,
+      this.subtotalCents,
+      this.processingFeeCents = 0,
       required this.createdAt,
       this.specialInstructions = '',
       this.expiresAt,
@@ -67,6 +74,8 @@ class DemoOrder {
   final String status;
   final List<DemoOrderItem> items;
   final int totalCents;
+  final int? subtotalCents;
+  final int processingFeeCents;
   final DateTime? createdAt;
   final String specialInstructions;
   final DateTime? expiresAt;
@@ -116,8 +125,11 @@ class DemoOrder {
       vendorUnseenRequest &&
       (effectiveStatus == 'requested' ||
           (checkoutFirst && paymentStatus == 'paid'));
+  int get effectiveSubtotalCents =>
+      subtotalCents ?? (totalCents - processingFeeCents).clamp(0, totalCents);
   int get demoSalesCents => hasStripePayment && paymentStatus == 'paid'
-      ? (totalCents - paymentRefundedCents).clamp(0, totalCents)
+      ? (effectiveSubtotalCents - paymentRefundedCents)
+          .clamp(0, effectiveSubtotalCents)
       : 0;
   final bool vendorUnseenRequest;
   final bool customerUnseenReady;
@@ -142,6 +154,8 @@ class DemoOrder {
         'stallName': stallName,
         'status': status,
         'items': items.map((item) => item.toMap()).toList(),
+        'subtotalCents': subtotalCents,
+        'processingFeeCents': processingFeeCents,
         'totalCents': totalCents,
         'createdAt': createdAt?.toIso8601String(),
         'specialInstructions': specialInstructions,
@@ -172,6 +186,8 @@ class DemoOrder {
         stallName: stallName,
         status: nextStatus,
         items: items,
+        subtotalCents: subtotalCents,
+        processingFeeCents: processingFeeCents,
         totalCents: totalCents,
         createdAt: createdAt,
         specialInstructions: specialInstructions,
@@ -203,6 +219,8 @@ class DemoOrder {
           .whereType<Map>()
           .map((item) => DemoOrderItem.fromMap(Map<String, dynamic>.from(item)))
           .toList(),
+      subtotalCents: (data['subtotalCents'] as num?)?.toInt(),
+      processingFeeCents: (data['processingFeeCents'] as num?)?.toInt() ?? 0,
       totalCents: (data['totalCents'] as num?)?.toInt() ?? 0,
       createdAt: (data['createdAt'] as Timestamp?)?.toDate(),
       specialInstructions: data['specialInstructions'] as String? ?? '',
@@ -235,6 +253,8 @@ class DemoOrder {
           .whereType<Map>()
           .map((item) => DemoOrderItem.fromMap(Map<String, dynamic>.from(item)))
           .toList(),
+      subtotalCents: (data['subtotalCents'] as num?)?.toInt(),
+      processingFeeCents: (data['processingFeeCents'] as num?)?.toInt() ?? 0,
       totalCents: (data['totalCents'] as num?)?.toInt() ?? 0,
       createdAt: DateTime.tryParse(data['createdAt'] as String? ?? ''),
       specialInstructions: data['specialInstructions'] as String? ?? '',
