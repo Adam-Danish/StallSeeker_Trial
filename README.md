@@ -6,7 +6,7 @@ Small food stalls and food trucks can be hard to discover online. Their location
 
 StallSeeker helps customers find local food vendors and check their stall details before visiting. Vendors can share their live location and update their menu, opening status, and item availability.
 
-**[Try StallSeeker in your browser](https://stallseeker.my)**
+stallseeker.my
 
 StallSeeker is a mobile app project built with Flutter. The mobile app isn’t published on an app store, so a browser version is available for people to try without installing it.
 
@@ -14,21 +14,18 @@ You can browse stalls as a guest. Sign in to follow stalls or dishes, receive up
 
 ## Screenshots
 
-### Find nearby stalls
-
-![StallSeeker customer map](docs/images/stallseeker-customer-map.PNG)
-
-### Check menu and stock
-
-![StallSeeker menu and stock status](docs/images/stallseeker-menu-stock-status.PNG)
-
-### Manage a stall and share its location
-
-![StallSeeker vendor dashboard](docs/images/stallseeker-vendor-dashboard.jpg)
-
-### Get stall and stock updates
-
-![StallSeeker stock notifications](docs/images/stallseeker-stock-notifications.PNG)
+<table>
+  <tr>
+    <td align="center"><strong>Find nearby stalls</strong><br><img src="docs/images/stallseeker-customer-map.PNG" width="220" alt="StallSeeker customer map"></td>
+    <td align="center"><strong>Check menu and stock</strong><br><img src="docs/images/stallseeker-menu-stock-status.PNG" width="220" alt="StallSeeker menu and stock status"></td>
+    <td align="center"><strong>Manage a stall</strong><br><img src="docs/images/stallseeker-vendor-dashboard.jpg" width="220" alt="StallSeeker vendor dashboard"></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Get stock notifications</strong><br><img src="docs/images/stallseeker-stock-notifications.PNG" width="220" alt="StallSeeker stock notifications"></td>
+    <td align="center"><strong>Follow stalls</strong><br><img src="docs/images/stallseeker-followed-stalls.PNG" width="220" alt="StallSeeker followed stalls"></td>
+    <td></td>
+  </tr>
+</table>
 
 ## What you can do
 
