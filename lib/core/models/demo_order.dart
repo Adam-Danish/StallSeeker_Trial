@@ -93,16 +93,6 @@ class DemoOrder {
   final DateTime? collectedAt;
   final DateTime? cancelledAt;
   final int paymentRefundedCents;
-  final DateTime? confirmedAt;
-  final DateTime? preparingAt;
-  final DateTime? readyAt;
-  final DateTime? collectedAt;
-  final DateTime? cancelledAt;
-  final DateTime? confirmedAt;
-  final DateTime? preparingAt;
-  final DateTime? readyAt;
-  final DateTime? collectedAt;
-  final DateTime? cancelledAt;
 
   bool get hasTestPayment => paymentMode == 'test';
   bool get hasStripePayment => paymentMode == 'test' || paymentMode == 'live';
