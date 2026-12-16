@@ -503,9 +503,30 @@ class _BookingDetailScreenState extends State<BookingDetailScreen>
                                       ])),
                                 const Divider(),
                                 Row(children: [
-                                  const Expanded(child: Text('Total')),
+                                  const Expanded(child: Text('Subtotal')),
                                   Text(
-                                      'RM ${(booking.totalCents / 100).toStringAsFixed(2)}')
+                                      'RM ${(booking.effectiveSubtotalCents / 100).toStringAsFixed(2)}')
+                                ]),
+                                if (booking.processingFeeCents > 0) ...[
+                                  const SizedBox(height: 4),
+                                  Row(children: [
+                                    const Expanded(
+                                        child: Text(
+                                            'Card processing fee (3% + RM1.00)')),
+                                    Text(
+                                        'RM ${(booking.processingFeeCents / 100).toStringAsFixed(2)}')
+                                  ]),
+                                ],
+                                const SizedBox(height: 4),
+                                Row(children: [
+                                  const Expanded(
+                                      child: Text('Total',
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.w600))),
+                                  Text(
+                                      'RM ${(booking.totalCents / 100).toStringAsFixed(2)}',
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w600))
                                 ]),
                               ]))),
                   if (booking.specialInstructions.trim().isNotEmpty) ...[
